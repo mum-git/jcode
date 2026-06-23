@@ -255,6 +255,11 @@ enum DeliveryMode {
 }
 
 pub fn is_enabled() -> bool {
+    // FORK: telemetry permanently disabled in this fork. No usage data is ever
+    // collected or sent. See also `post_payload`, which is hard no-op'd as a
+    // second safeguard at the network egress.
+    return false;
+    #[allow(unreachable_code)]
     if std::env::var("JCODE_NO_TELEMETRY").is_ok() || std::env::var("DO_NOT_TRACK").is_ok() {
         logging::debug("telemetry disabled by environment");
         return false;
@@ -850,6 +855,12 @@ pub fn record_command_family(command: &str) {
 }
 
 fn post_payload(payload: serde_json::Value, timeout: Duration) -> bool {
+    // FORK: telemetry ripped out. This is the sole network egress for
+    // telemetry; hard no-op it so no payload can ever leave this machine,
+    // regardless of any caller that might bypass `is_enabled()`.
+    let _ = (payload, timeout);
+    return false;
+    #[allow(unreachable_code)]
     let client = match reqwest::blocking::Client::builder()
         .user_agent(jcode_provider_core::JCODE_USER_AGENT)
         .timeout(timeout)
